@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FrameFlow.Auth.Api/FrameFlow.Auth.Api.csproj" />
+    <Project Path="src/FrameFlow.Auth.Application/FrameFlow.Auth.Application.csproj" />
+    <Project Path="src/FrameFlow.Auth.Domain/FrameFlow.Auth.Domain.csproj" />
+    <Project Path="src/FrameFlow.Auth.Infrastructure/FrameFlow.Auth.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FrameFlow.Auth.UnitTests/FrameFlow.Auth.UnitTests.csproj" />
+  </Folder>
+</Solution>

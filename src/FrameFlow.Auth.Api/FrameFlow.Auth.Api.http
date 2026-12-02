@@ -1,0 +1,6 @@
+@FrameFlow.Auth.Api_HostAddress = http://localhost:5086
+
+GET {{FrameFlow.Auth.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
