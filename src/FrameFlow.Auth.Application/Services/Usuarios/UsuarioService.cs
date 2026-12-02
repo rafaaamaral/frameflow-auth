@@ -37,6 +37,22 @@ namespace FrameFlow.Auth.Application.Services.Usuarios
             };
         }
 
+        public async Task<UsuarioModel> ObterPorUniqueCodeAsync(Guid uniqueCode)
+        {
+            var usuario = await _usuarioRepository.GetByUniqueCodeAsync(uniqueCode);
+
+            if (usuario == null)
+                throw new NotFoundException("Usuário", uniqueCode.ToString());
+
+            return new UsuarioModel
+            {
+                UniqueCode = usuario.UniqueCode,
+                Nome = usuario.Nome,
+                Login = usuario.Login.Valor,
+                Documento = usuario.Documento.Valor,
+            };
+        }
+
         public async Task<TokenUsuarioModel> AutenticarAsync(AutenticarUsuarioModel model)
         {
             if (string.IsNullOrWhiteSpace(model.Login) || string.IsNullOrWhiteSpace(model.Senha))

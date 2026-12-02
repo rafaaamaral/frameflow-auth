@@ -1,3 +1,4 @@
+using FrameFlow.Auth.Api.DependencyInjection;
 using FrameFlow.Auth.Api.Middlewares;
 using FrameFlow.Auth.Application.Services.DependencyInjection;
 using FrameFlow.Auth.Infrastructure.DependencyInjection;
@@ -41,6 +42,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddApplicationService();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddJwtAuthentication(builder.Configuration);
 
 var app = builder.Build();
 
@@ -55,9 +57,12 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+public partial class Program { }

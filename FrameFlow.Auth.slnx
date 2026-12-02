@@ -6,6 +6,7 @@
     <Project Path="src/FrameFlow.Auth.Infrastructure/FrameFlow.Auth.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/FrameFlow.Auth.IntegrationTests/FrameFlow.Auth.IntegrationTests.csproj" />
     <Project Path="tests/FrameFlow.Auth.UnitTests/FrameFlow.Auth.UnitTests.csproj" />
   </Folder>
 </Solution>
