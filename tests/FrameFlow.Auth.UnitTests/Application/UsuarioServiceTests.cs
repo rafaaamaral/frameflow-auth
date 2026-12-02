@@ -1,5 +1,6 @@
 using FrameFlow.Auth.Application.Exceptions;
 using FrameFlow.Auth.Application.Interfaces.Repositories;
+using FrameFlow.Auth.Application.Interfaces.Services;
 using FrameFlow.Auth.Application.Services.Usuarios;
 using FrameFlow.Auth.Application.Services.Usuarios.DTOs;
 using FrameFlow.Auth.Domain.Aggregates.Usuarios;
@@ -17,6 +18,7 @@ namespace FrameFlow.Auth.UnitTests.Application
         private const string Cnpj = "11222333000181";
 
         private readonly Mock<IUsuarioRepository> _repositorioMock = new();
+        private readonly Mock<ITokenService> _tokenServiceMock = new();
         private readonly List<Usuario> _usuariosExistentes = new();
         private readonly UsuarioService _service;
 
@@ -30,7 +32,7 @@ namespace FrameFlow.Auth.UnitTests.Application
                 .Setup(r => r.AddAsync(It.IsAny<Usuario>()))
                 .ReturnsAsync((Usuario usuario) => usuario);
 
-            _service = new UsuarioService(_repositorioMock.Object);
+            _service = new UsuarioService(_repositorioMock.Object, _tokenServiceMock.Object);
         }
 
         private static CadastrarUsuarioModel CriarModelo(

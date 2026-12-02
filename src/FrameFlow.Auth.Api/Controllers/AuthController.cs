@@ -25,5 +25,16 @@ namespace FrameFlow.Auth.Api.Controllers
 
             return StatusCode(StatusCodes.Status201Created, usuario);
         }
+
+        [HttpPost("login")]
+        [ProducesResponseType(typeof(TokenUsuarioModel), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> Login([FromBody] AutenticarUsuarioModel model)
+        {
+            var token = await _usuarioService.AutenticarAsync(model);
+
+            return Ok(token);
+        }
     }
 }

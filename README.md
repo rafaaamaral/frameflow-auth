@@ -1,12 +1,12 @@
 # FrameFlow.Auth
 
-Serviço de autenticação do FrameFlow. Atualmente implementa apenas o **cadastro de usuários** (H05).
+Serviço de autenticação do FrameFlow. Implementa o **cadastro de usuários** (H05) e o **login por e-mail e senha com emissão de JWT** (H06).
 
 ## Objetivo
 
 Fornecer a API responsável pelo cadastro de usuários do FrameFlow, com validação das regras de domínio (e-mail, documento e senha), armazenamento seguro da senha (hash BCrypt) e garantia de unicidade de e-mail e documento.
 
-> Não implementado nesta versão: login, emissão de JWT, autorização e AWS Lambda.
+> Não implementado nesta versão: refresh token, recuperação de senha, autorização de endpoints (H07) e AWS Lambda.
 
 ## Tecnologias
 
@@ -54,6 +54,28 @@ Defina a connection string real com User Secrets (não versionado):
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=frameflow_auth;Username=<usuario>;Password=<senha>" --project src\FrameFlow.Auth.Api
 ```
 
+## Configuração JWT
+
+| Chave | Descrição | Padrão |
+| --- | --- | --- |
+| `Jwt:SecretKey` | Chave de assinatura HMAC SHA-256. Obrigatória, com no mínimo 256 bits (32 bytes). | Nenhum |
+| `Jwt:Issuer` | Emissor do token. | `FrameFlow.Auth` |
+| `Jwt:Audience` | Audiência do token. | `FrameFlow.Auth` |
+| `Jwt:ExpirationMinutes` | Validade do token em minutos. | `60` |
+
+A `SecretKey` nunca deve ser versionada nem possuir fallback fixo. Configure-a com User Secrets:
+
+```powershell
+dotnet user-secrets set "Jwt:SecretKey" "<chave-com-no-minimo-32-caracteres>" --project src\FrameFlow.Auth.Api
+```
+
+Ou com variável de ambiente:
+
+```powershell
+$env:Jwt__SecretKey = "<chave-com-no-minimo-32-caracteres>"
+```
+
+Se a chave estiver ausente ou tiver menos de 32 bytes, a geração do token falha com `InvalidOperationException`.
 ## Migrations
 
 ```powershell
@@ -104,12 +126,42 @@ Resposta de sucesso (`201 Created`):
 
 A resposta nunca contém a senha nem o hash.
 
+## Endpoint de login
+
+`POST /api/auth/login`
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "login": "maria.silva@exemplo.com",
+  "senha": "Senha@123"
+}
+```
+
+O e-mail é normalizado com `Trim` e `ToLowerInvariant` antes da consulta.
+
+Resposta de sucesso (`200 OK`):
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "tokenType": "Bearer",
+  "expiresIn": 3600
+}
+```
+
+Claims do token: `sub` (identificador único do usuário), `email`, `jti` e `iat`. O token não contém CPF, senha ou hash.
+
 ## Possíveis retornos HTTP
 
 | Status | Situação |
 | --- | --- |
-| `201 Created` | Usuário cadastrado com sucesso |
-| `400 Bad Request` | Dados inválidos (nome, e-mail, documento ou senha fora das regras) ou corpo da requisição inválido |
+| `200 OK` | Login realizado com sucesso (`POST /api/auth/login`) |
+| `201 Created` | Usuário cadastrado com sucesso (`POST /api/auth/register`) |
+| `400 Bad Request` | Dados inválidos ou corpo da requisição inválido; no login, login ou senha ausentes |
+| `401 Unauthorized` | Credenciais inválidas no login: e-mail inexistente, senha incorreta ou usuário inativo. A mensagem é sempre `E-mail ou senha inválidos.` |
 | `409 Conflict` | E-mail ou documento já cadastrado (verificação prévia ou violação de unicidade no PostgreSQL) |
 | `500 Internal Server Error` | Erro inesperado no servidor |
 

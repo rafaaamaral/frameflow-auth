@@ -16,6 +16,7 @@ namespace FrameFlow.Auth.Api.Middlewares
             {
                 DomainException => (StatusCodes.Status400BadRequest, "Dados inválidos", exception.Message),
                 ConflictException => (StatusCodes.Status409Conflict, "Conflito", exception.Message),
+                CredenciaisInvalidasException => (StatusCodes.Status401Unauthorized, "Não autorizado", exception.Message),
                 NotFoundException => (StatusCodes.Status404NotFound, "Não encontrado", exception.Message),
                 DbUpdateException { InnerException: PostgresException { SqlState: "23505", ConstraintName: "IX_Usuario_Login" or "IX_Usuario_Documento" } } => (StatusCodes.Status409Conflict, "Conflito", "Já existe um usuário cadastrado com os dados informados."),
                 _ => (0, string.Empty, string.Empty)

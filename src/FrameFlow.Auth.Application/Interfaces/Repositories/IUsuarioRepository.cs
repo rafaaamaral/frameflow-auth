@@ -5,6 +5,6 @@ namespace FrameFlow.Auth.Application.Interfaces.Repositories
 {
     public interface IUsuarioRepository : IBaseRepository<Usuario>
     {
-        Task<Usuario> ObterPorEmailAsync(string email);
+        Task<Usuario?> ObterPorEmailAsync(string email);
     }
 }

@@ -11,6 +11,7 @@ namespace FrameFlow.Auth.Application.Services.DependencyInjection
         public static IServiceCollection AddApplicationService(this IServiceCollection services)
         {
             services.AddScoped<IUsuarioService, UsuarioService>();
+            services.AddScoped<ITokenService, TokenService>();
 
             return services;
         }
