@@ -12,14 +12,9 @@ namespace FrameFlow.Auth.Infrastructure.Persistence.Repositories
         {
         }
 
-        public async Task<Usuario> ObterPorEmailAsync(string email)
+        public async Task<Usuario?> ObterPorEmailAsync(string email)
         {
-            var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Login.Valor == email);
-
-            if (usuario == null)
-                throw new Exception("Usuário não encontrado");
-
-            return usuario;
+            return await _context.Usuarios.FirstOrDefaultAsync(u => u.Login.Valor == email);
         }
     }
 }

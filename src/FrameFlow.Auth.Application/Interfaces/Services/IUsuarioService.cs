@@ -9,5 +9,6 @@ namespace FrameFlow.Auth.Application.Interfaces.Services
     {
         Task<UsuarioModel> ObterPorEmailAsync(string email);
         Task<UsuarioCadastradoModel> CadastrarAsync(CadastrarUsuarioModel model);
+        Task<TokenUsuarioModel> AutenticarAsync(AutenticarUsuarioModel model);
     }
 }

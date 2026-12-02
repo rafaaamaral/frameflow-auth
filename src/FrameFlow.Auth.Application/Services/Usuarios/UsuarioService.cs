@@ -3,6 +3,7 @@ using FrameFlow.Auth.Application.Interfaces.Repositories;
 using FrameFlow.Auth.Application.Interfaces.Services;
 using FrameFlow.Auth.Application.Services.Usuarios.DTOs;
 using FrameFlow.Auth.Domain.Aggregates.Usuarios;
+using FrameFlow.Auth.Domain.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,11 +13,14 @@ namespace FrameFlow.Auth.Application.Services.Usuarios
     public class UsuarioService : IUsuarioService
     {
         private readonly IUsuarioRepository _usuarioRepository;
+        private readonly ITokenService _tokenService;
 
-        public UsuarioService(IUsuarioRepository usuarioRepository)
+        public UsuarioService(IUsuarioRepository usuarioRepository, ITokenService tokenService)
         {
             _usuarioRepository = usuarioRepository;
+            _tokenService = tokenService;
         }
+
         public async Task<UsuarioModel> ObterPorEmailAsync(string email)
         {
             var usuario = await _usuarioRepository.ObterPorEmailAsync(email);
@@ -30,9 +34,30 @@ namespace FrameFlow.Auth.Application.Services.Usuarios
                 Nome = usuario.Nome,
                 Login = usuario.Login.Valor,
                 Documento = usuario.Documento.Valor,
-                Senha = usuario.Senha,
             };
         }
+
+        public async Task<TokenUsuarioModel> AutenticarAsync(AutenticarUsuarioModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Login) || string.IsNullOrWhiteSpace(model.Senha))
+                throw new DomainException("E-mail e senha são obrigatórios.");
+
+            var email = model.Login.Trim().ToLowerInvariant();
+
+            var usuario = await _usuarioRepository.ObterPorEmailAsync(email);
+
+            if (usuario == null || !usuario.Ativo || !BCrypt.Net.BCrypt.Verify(model.Senha, usuario.Senha))
+                throw new CredenciaisInvalidasException();
+
+            return _tokenService.GerarToken(new UsuarioModel
+            {
+                UniqueCode = usuario.UniqueCode,
+                Nome = usuario.Nome,
+                Login = usuario.Login.Valor,
+                Documento = usuario.Documento.Valor,
+            });
+        }
+
 
         public async Task<UsuarioCadastradoModel> CadastrarAsync(CadastrarUsuarioModel model)
         {
